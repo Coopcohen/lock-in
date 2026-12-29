@@ -141,9 +141,11 @@ nav [aria-current]{background:rgba(255,255,255,.12);color:var(--acc)}
 </style><script>/* The link between this app and its owner's private sheet. No data or keys live in this file: the setup code is kept on the phone. */
 {const K='lockin-link',parse=t=>{const m=String(t||'').trim().match(/([\w-]{40,})\.([\w-]{32,})$/);return m&&{id:m[1],key:m[2]}};
 let link=null;try{const u=parse(location.hash.slice(1));if(u)localStorage.setItem(K,JSON.stringify(u));link=u||JSON.parse(localStorage.getItem(K)||'null')}catch{link=parse(location.hash.slice(1))}
-const call=async(b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(`https://script.google.com/macros/s/${link.id}/exec`,{method:'POST',body:JSON.stringify({key:link.key,...b}),signal:c.signal,credentials:'omit'}),j=await r.json();if(j.error)throw{code:j.error};return j}catch(e){throw e?.code&&typeof e.code==='string'?e:{code:'offline'}}finally{clearTimeout(t)}};
+// Says what went wrong, and quietly tries again twice when the phone or Google drops a request (the sheet ignores rows it already has)
+const once=async(b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);let r;try{r=await fetch(`https://script.google.com/macros/s/${link.id}/exec`,{method:'POST',body:JSON.stringify({key:link.key,...b}),signal:c.signal,credentials:'omit'});const x=await r.text();let j;try{j=JSON.parse(x)}catch{throw{code:'page'}}if(j.error)throw{code:j.error};if(b.op==='read'&&!Array.isArray(j.values))throw{code:'page'};return j}catch(e){throw e?.code&&typeof e.code==='string'?e:{code:c.signal.aborted?'slow':navigator.onLine===false?'offline':'blocked'}}finally{clearTimeout(t)}};
+const call=async(b,ms)=>{for(let i=0;;i++)try{return await once(b,ms)}catch(e){if(i>1||i&&e.code==='slow'||!['blocked','page','busy','slow'].includes(e.code))throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}};
 // Reads asked for together travel in one request
-let wait=null;const read=range=>{wait??=(()=>{const w={ranges:[]};w.done=new Promise(r=>setTimeout(r,15)).then(()=>{wait=null;return call({op:'read',ranges:w.ranges},25000)});return w})();const w=wait,i=w.ranges.push(range)-1;return w.done.then(j=>{const v=j.values[i];if(!v)throw{code:'tool_error'};return{payload:{range,values:v}}})};
+let wait=null;const read=range=>{wait??=(()=>{const w={ranges:[]};w.done=new Promise(r=>setTimeout(r,15)).then(()=>{wait=null;return call({op:'read',ranges:w.ranges},15000)});return w})();const w=wait,i=w.ranges.push(range)-1;return w.done.then(j=>{const v=j.values[i];if(!v)throw{code:'tool_error'};return{payload:{range,values:v}}})};
 const mcp={callTool:async(s,t,a)=>t==='get_values'?read(a.range):t==='append_values'?{payload:await call({op:'append',values:a.values},30000)}:Promise.reject({code:'tool_error'})};
 window.claude={use:async n=>n==='mcp'&&link?mcp:null};
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -185,16 +187,17 @@ const keep=()=>{memo={};try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
 let memo={},mcp=null,ready=false,tab='today',err='',loading=false,flushing=false,holdUntil=0,panel=false,rest=null,opener=null,ctx=null;
 const once=(k,f)=>k in memo?memo[k]:memo[k]=f();
 /* ==== talking to the sheet ==== */
-const WHY={key:'Setup code not accepted',busy:'The sheet is busy, trying again soon',needs_reauth:'',server_not_connected:'Google Sheets is not connected in Claude',selection_required:'Choose a Google Sheets connection in Claude',approval_required:'Google Sheets needs your OK',consent_required:'Google Sheets needs your OK',not_in_manifest:'Google Sheets was not allowed for this app',blocked_by_policy:'Google Sheets is not available here',rate_limited:'Too many requests, wait a minute',tool_error:'Google Sheets reported a problem'};
+const WHY={key:'Setup code not accepted',busy:'The sheet is busy, trying again soon',offline:'No signal',slow:'Google is taking too long to answer',blocked:'This phone could not reach Google',page:'Google answered with an error page',needs_reauth:'',server_not_connected:'Google Sheets is not connected in Claude',selection_required:'Choose a Google Sheets connection in Claude',approval_required:'Google Sheets needs your OK',consent_required:'Google Sheets needs your OK',not_in_manifest:'Google Sheets was not allowed for this app',blocked_by_policy:'Google Sheets is not available here',rate_limited:'Too many requests, wait a minute',tool_error:'Google Sheets reported a problem'};
 const why=e=>e?.code==='key'?(relink(),WHY.key):WHY[e?.code]||'No connection to Google Sheets';
 const read=async range=>{const x=await mcp.callTool(S,'get_values',{spreadsheetId:ID,range},{cache:{refresh:true}}),p=x.payload?.content??x.payload;if(!p||typeof p!=='object')throw{code:'reply'};return p.values||[]};
-const load=async()=>{if(!mcp||loading)return;loading=true;err='';sync();
+// A failed load tries again by itself, less and less often, for as long as the app is open
+let tries=0,later=0;const load=async()=>{if(!mcp||loading)return;clearTimeout(later);loading=true;err='';sync();
  const get=async(k,r)=>{try{st.c[k]=await read(r)}catch(e){err=why(e)}};
  const idle=()=>$('sheet').hidden&&$('over').hidden;
  await Promise.all([get('plan','Plan!A2:AA300'),get('log',"'App Log'!A2:W5000"),get('today','Today!A1:B12'),get('daily',"'Daily Log'!A1:J1102"),get('food',"'Daily Log'!O1:U1102")]);
  memo={};const ch=merge();if(idle())draw();if(ch)toast('Lock In updated your workout');
- await Promise.all([get('stats',"'Session Stats'!A2:I500"),get('old',"'Workout Log'!A2:H1060"),read('Summary!A1:C70').then(v=>st.c.sum=v,()=>{})]);memo={};
- if(!err)st.at=Date.now();loading=false;keep();if(idle())draw();else sync()};
+ if(!err)await Promise.all([get('stats',"'Session Stats'!A2:I500"),get('old',"'Workout Log'!A2:H1060"),read('Summary!A1:C70').then(v=>st.c.sum=v,()=>{})]);memo={};
+ if(err){later=setTimeout(()=>{if(!document.hidden)load()},[5,15,30,60][Math.min(tries++,3)]*1000)}else{st.at=Date.now();tries=0}loading=false;keep();if(idle())draw();else sync()};
 // While training, one quick read of the plan is enough
 let planAt=0;const peekPlan=async tell=>{if(!mcp||loading)return;planAt=Date.now();try{const v=await read('Plan!A2:AA300');st.c.plan=v;keep();const ch=merge();if(ch||tell){if($('sheet').hidden&&$('over').hidden)draw();toast(ch?'Lock In updated your workout':'Your workout is up to date')}}catch(e){if(tell)toast(why(e))}};
 const cell=(v,k)=>v===''||v==null?'':NUMS.has(k)&&isFinite(v)?+v:"'"+v;
@@ -212,7 +215,7 @@ const flush=async tap=>{const open=()=>st.q.filter(x=>!x.hold);if(flushing||!mcp
 const log=()=>once('log',()=>{const m=new Map(),fixes=[];[...st.c.log.map(r=>Object.fromEntries(LC.map((k,i)=>[k,r[i]??'']))),...st.q.map(x=>({...Object.fromEntries(LC.map(k=>[k,''])),...x.r}))].forEach(r=>{if(!r.log_id)return;r.type==='correction'||r.corrects_log_id?fixes.push(r):m.has(r.log_id)||m.set(r.log_id,r)});
  fixes.forEach(f=>{const o=m.get(f.corrects_log_id);if(!o)return;if(String(f.note).startsWith(VOID))m.delete(f.corrects_log_id);else m.set(f.corrects_log_id,{...o,...f,log_id:o.log_id,type:o.type,logged_at:o.logged_at,corrects_log_id:''})});return[...m.values()]});
 const L=t=>log().filter(x=>x.type===t),onDay=(t,d=day())=>L(t).filter(x=>x.date===d);
-const syncText=()=>st.q.length&&(err||flushing||!mcp)?[`${st.q.length} waiting to save`+(err?'. '+err:''),flushing?'Saving…':mcp?'Save now':'']:err?[err,'Try again']:!mcp?[ready?'Not connected to your sheet yet':'Connecting…','']:loading?['Updating…','']:[st.at?'Updated '+new Date(st.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',st.at?'Refresh':''];
+const syncText=()=>st.q.length&&(err||flushing||!mcp)?[`${st.q.length} waiting to save`+(err?'. '+err:''),flushing?'Saving…':mcp?'Save now':'']:err?[err,'Try again']:!mcp?[ready?'Not connected to your sheet yet':'Connecting…','']:loading?[tries?'Trying again…':'Updating…','']:[st.at?'Updated '+new Date(st.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',st.at?'Refresh':''];
 const syncBar=()=>{const[a,b]=syncText();return`<button class="sync" id="sync" data-a="sync"><span>${esc(a)}</span><b>${esc(b)}</b></button>`};
 const sync=()=>{const e=$('sync');if(!e)return;const[a,b]=syncText();e.firstChild.textContent=a;e.lastChild.textContent=b;if(st.sess&&!st.sess.min)e.hidden=!(st.q.length&&err)};
 /* ==== reading the plan ==== */
@@ -477,8 +480,8 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]')
 ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stop));document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&e.detail===0)bump(b)});
 let sx=null;document.addEventListener('touchstart',e=>{sx=e.target.closest('#mv')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!sx||!st.sess)return;const dx=e.changedTouches[0].clientX-sx[0],dy=e.changedTouches[0].clientY-sx[1];sx=null;if(Math.abs(dx)<60||Math.abs(dy)>50)return;const[o,i]=cur(st.sess),n=i+(dx<0?1:-1);if(o[n]){st.sess.pos=o[n];keep();draw()}},{passive:true});
-let seen=day();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tick();if(day()!==seen){seen=day();memo={};if(!st.sess&&$('sheet').hidden)draw()}if(st.q.length)flush();if(st.sess&&!st.sess.min){if(Date.now()-planAt>5000)peekPlan()}else if(mcp&&Date.now()-st.at>30000)load()});
-addEventListener('online',()=>{holdUntil=0;if(st.q.length)flush()});setInterval(tick,250);draw(1);
+let seen=day();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tick();if(day()!==seen){seen=day();memo={};if(!st.sess&&$('sheet').hidden)draw()}if(st.q.length)flush();if(st.sess&&!st.sess.min){if(Date.now()-planAt>5000)peekPlan()}else if(mcp&&(err||Date.now()-st.at>30000))load()});
+addEventListener('online',()=>{holdUntil=0;if(st.q.length)flush();if(err)load()});setInterval(tick,250);draw(1);
 (async()=>{try{mcp=await window.claude?.use('mcp')||null}catch{}ready=true;if(mcp){await load();if(st.q.length)flush()}else draw()})();
 }
 </script></body></html>
