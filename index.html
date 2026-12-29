@@ -126,6 +126,18 @@ nav [aria-current]{background:rgba(255,255,255,.12);color:var(--acc)}
 .pk{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin-top:16px;padding:8px 18px;border-radius:26px;text-align:left}.pk small{display:block;font-size:13px;line-height:17px;color:var(--sub);font-weight:500}.pk svg{width:18px;height:18px;rotate:90deg;color:var(--sub)}
 #ask .nd{display:none;margin:0 0 12px;font-weight:600;color:var(--acc)}#ask.ndg .nd{display:block}#ask.ndg .chip{box-shadow:0 0 0 2px var(--acc)}
 #link{position:fixed;inset:0;z-index:60;background:#0b0605;display:grid;place-items:center;padding:24px;text-align:center}#link>div{width:min(360px,100%)}#link img{border-radius:20px}#link h2{font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.02em;margin:22px 0 8px}#link p{color:var(--sub)}#link input{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:16px;background:#2a2a2e;color:#fff;font:16px/22px inherit;font-size:16px;padding:0 16px}#link #lke{min-height:22px;margin:8px 0;color:var(--acc)}
+/* Opening animation: the handle drops, the lock turns, the app appears. Taps pass straight through it. */
+#intro{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;background:radial-gradient(90vmax 70vmax at 50% -10%,#6a200e,#210b05 45%,#000 80%);animation:io .3s .8s cubic-bezier(.4,0,1,1) both}
+#intro svg{width:min(46vw,210px);height:min(46vw,210px);stroke:none;fill:none;overflow:visible;animation:ip .22s cubic-bezier(.2,.9,.3,1.2) both,iz .3s .8s cubic-bezier(.4,0,1,1) forwards}
+#intro g,#intro path,#intro circle{transform-box:view-box}
+#intro .hd{animation:ih .3s .14s cubic-bezier(.5,0,.9,.6) both}
+#intro .bd{transform-origin:512px 836px;animation:ib .26s .44s ease-out both}
+#intro .ky2{transform-origin:512px 610px;animation:ik .24s .46s cubic-bezier(.3,0,.2,1.5) both}
+#intro .rg{fill:none;stroke:#ff8a5c;stroke-width:14;transform-origin:512px 540px;animation:ir .5s .46s ease-out both}
+@keyframes io{to{opacity:0}}@keyframes ip{from{opacity:0;scale:.8}}@keyframes iz{to{transform:scale(1.7)}}
+@keyframes ih{from{transform:translateY(-120px)}}@keyframes ib{30%{transform:scale(1.05,.94)}65%{transform:scale(.985,1.02)}}
+@keyframes ik{from{transform:rotate(-90deg)}}@keyframes ir{from{opacity:0;transform:scale(.55)}25%{opacity:.8}to{opacity:0;transform:scale(1.7)}}
+@media(prefers-reduced-motion:reduce){#intro,#intro *{animation:none}#intro{animation:io .25s .35s both}}
 </style><script>/* The link between this app and its owner's private sheet. No data or keys live in this file: the setup code is kept on the phone. */
 {const K='lockin-link',parse=t=>{const m=String(t||'').trim().match(/([\w-]{40,})\.([\w-]{32,})$/);return m&&{id:m[1],key:m[2]}};
 let link=null;try{const u=parse(location.hash.slice(1));if(u)localStorage.setItem(K,JSON.stringify(u));link=u||JSON.parse(localStorage.getItem(K)||'null')}catch{link=parse(location.hash.slice(1))}
@@ -139,7 +151,13 @@ const ask=bad=>{const d=document.createElement('form');d.id='link';d.innerHTML='
 d.onsubmit=v=>{v.preventDefault();const p=parse(d.querySelector('#lk').value);if(!p){e.textContent='That does not look like a setup code.';return}try{localStorage.setItem(K,JSON.stringify(p))}catch{}history.replaceState(null,'',location.pathname+'#'+p.id+'.'+p.key);location.reload()}};
 window.relink=()=>{if(!document.getElementById('link'))ask(true)};
 if(!link)addEventListener('DOMContentLoaded',()=>ask())}
-</script></head><body>
+</script></head><body><script>/* Plays when the app opens, or comes back after 10 minutes away. Never in the middle of a workout. */
+{const busy=()=>{try{const s=JSON.parse(localStorage.getItem('lockin-2')||'{}').sess;return !!s&&!s.min}catch{return false}};
+const play=()=>{if(busy()||document.getElementById('intro')||document.getElementById('link'))return;const d=document.createElement('div');d.id='intro';d.setAttribute('aria-hidden','true');
+d.innerHTML='<svg viewBox="0 0 1024 1024"><defs><linearGradient id="ig" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="836"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8431b"/></linearGradient></defs><circle class="rg" cx="512" cy="540" r="430"/><g class="bd"><path class="hd" fill="none" stroke="url(#ig)" stroke-width="92" stroke-linejoin="round" stroke-linecap="round" d="M372 480L330 318Q312 226 404 226H620Q712 226 694 318L652 480"/><path fill="url(#ig)" d="M512 388C690 388 790 500 790 628C790 716 748 782 700 822Q684 836 660 836H364Q340 836 324 822C276 782 234 716 234 628C234 500 334 388 512 388Z"/><path class="ky2" fill="#1a0804" d="M512 526.5a60.900000000000006 60.900000000000006 0 0 1 31.5 113.4l27.3 102.9a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 18.900000000000002h-88.2a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 -18.900000000000002l27.3 -102.9a60.900000000000006 60.900000000000006 0 0 1 31.5 -113.4z"/></g></svg>';
+document.body.append(d);setTimeout(()=>d.remove(),1150)};
+let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e5)play()});play()}
+</script>
 <div id="glow" aria-hidden="true"><i></i><i></i><i></i></div><main id="app"></main><nav id="nav" aria-label="Sections"></nav>
 <div id="over" role="dialog" aria-modal="true" aria-label="Rest" hidden></div>
 <div id="back" hidden></div><section id="sheet" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1" hidden></section>
