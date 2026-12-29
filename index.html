@@ -127,13 +127,13 @@ nav [aria-current]{background:rgba(255,255,255,.12);color:var(--acc)}
 #ask .nd{display:none;margin:0 0 12px;font-weight:600;color:var(--acc)}#ask.ndg .nd{display:block}#ask.ndg .chip{box-shadow:0 0 0 2px var(--acc)}
 #link{position:fixed;inset:0;z-index:60;background:#0b0605;display:grid;place-items:center;padding:24px;text-align:center}#link>div{width:min(360px,100%)}#link img{border-radius:20px}#link h2{font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.02em;margin:22px 0 8px}#link p{color:var(--sub)}#link input{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:16px;background:#2a2a2e;color:#fff;font:16px/22px inherit;font-size:16px;padding:0 16px}#link #lke{min-height:22px;margin:8px 0;color:var(--acc)}
 /* Opening animation: the handle drops, the lock turns, the app appears. Taps pass straight through it. */
-#intro{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;background:radial-gradient(90vmax 70vmax at 50% -10%,#6a200e,#210b05 45%,#000 80%);animation:io .32s 1.28s cubic-bezier(.4,0,1,1) both}
-#intro svg{width:min(46vw,210px);height:min(46vw,210px);stroke:none;fill:none;overflow:visible;animation:ip .28s cubic-bezier(.2,.9,.3,1.2) both,iz .32s 1.28s cubic-bezier(.4,0,1,1) forwards}
+#intro{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;background:radial-gradient(90vmax 70vmax at 50% -10%,#6a200e,#210b05 45%,#000 80%);animation:io .36s 1.74s cubic-bezier(.4,0,1,1) both}
+#intro svg{width:min(46vw,210px);height:min(46vw,210px);stroke:none;fill:none;overflow:visible;animation:ip .36s cubic-bezier(.2,.9,.3,1.2) both,iz .36s 1.74s cubic-bezier(.4,0,1,1) forwards}
 #intro g,#intro path,#intro circle{transform-box:view-box}
-#intro .hd{animation:ih .4s .18s cubic-bezier(.5,0,.9,.6) both}
-#intro .bd{transform-origin:512px 836px;animation:ib .32s .58s ease-out both}
-#intro .ky2{transform-origin:512px 610px;animation:ik .34s .62s cubic-bezier(.3,0,.2,1.5) both}
-#intro .rg{fill:none;stroke:#ff8a5c;stroke-width:14;transform-origin:512px 540px;animation:ir .66s .62s ease-out both}
+#intro .hd{animation:ih .5s .28s cubic-bezier(.5,0,.9,.6) both}
+#intro .bd{transform-origin:512px 836px;animation:ib .38s .78s ease-out both}
+#intro .ky2{transform-origin:512px 610px;animation:ik .42s .84s cubic-bezier(.3,0,.2,1.5) both}
+#intro .rg{fill:none;stroke:#ff8a5c;stroke-width:14;transform-origin:512px 540px;animation:ir .84s .86s ease-out both}
 @keyframes io{to{opacity:0}}@keyframes ip{from{opacity:0;scale:.8}}@keyframes iz{to{transform:scale(1.7)}}
 @keyframes ih{from{transform:translateY(-120px)}}@keyframes ib{30%{transform:scale(1.05,.94)}65%{transform:scale(.985,1.02)}}
 @keyframes ik{from{transform:rotate(-90deg)}}@keyframes ir{from{opacity:0;transform:scale(.55)}25%{opacity:.8}to{opacity:0;transform:scale(1.7)}}
@@ -155,7 +155,7 @@ if(!link)addEventListener('DOMContentLoaded',()=>ask())}
 {const busy=()=>{try{const s=JSON.parse(localStorage.getItem('lockin-2')||'{}').sess;return !!s&&!s.min}catch{return false}};
 const play=()=>{if(busy()||document.getElementById('intro')||document.getElementById('link'))return;const d=document.createElement('div');d.id='intro';d.setAttribute('aria-hidden','true');
 d.innerHTML='<svg viewBox="0 0 1024 1024"><defs><linearGradient id="ig" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="836"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8431b"/></linearGradient></defs><circle class="rg" cx="512" cy="540" r="430"/><g class="bd"><path class="hd" fill="none" stroke="url(#ig)" stroke-width="92" stroke-linejoin="round" stroke-linecap="round" d="M372 480L330 318Q312 226 404 226H620Q712 226 694 318L652 480"/><path fill="url(#ig)" d="M512 388C690 388 790 500 790 628C790 716 748 782 700 822Q684 836 660 836H364Q340 836 324 822C276 782 234 716 234 628C234 500 334 388 512 388Z"/><path class="ky2" fill="#1a0804" d="M512 526.5a60.900000000000006 60.900000000000006 0 0 1 31.5 113.4l27.3 102.9a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 18.900000000000002h-88.2a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 -18.900000000000002l27.3 -102.9a60.900000000000006 60.900000000000006 0 0 1 31.5 -113.4z"/></g></svg>';
-document.body.append(d);setTimeout(()=>d.remove(),1650)};
+document.body.append(d);setTimeout(()=>d.remove(),2150)};
 let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e5)play()});play()}
 </script>
 <div id="glow" aria-hidden="true"><i></i><i></i><i></i></div><main id="app"></main><nav id="nav" aria-label="Sections"></nav>
