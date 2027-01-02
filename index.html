@@ -297,13 +297,13 @@ button.mus{width:100%;min-height:40px;text-align:left;color:inherit}button.mus b
 .asof{text-align:center;margin:10px 0 0;font-size:calc(13*var(--u));font-weight:600;color:var(--sub)}
 #link{position:fixed;inset:0;z-index:60;background:#0b0605;display:grid;place-items:center;padding:24px;text-align:center}#link>div{width:min(360px,100%)}#link img{border-radius:20px}#link h2{font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.02em;margin:22px 0 8px}#link p{color:var(--sub)}#link input{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:16px;background:#2a2a2e;color:#fff;font:16px/22px inherit;font-size:16px;padding:0 16px}#link #lke{min-height:22px;margin:8px 0;color:var(--acc)}
 /* Opening animation: the handle drops, the lock turns, the app appears. A tap skips the rest. */
-#intro{position:fixed;inset:0;min-height:100lvh;z-index:70;display:grid;place-items:center;background:radial-gradient(90vmax 70vmax at 50% -10%,#6a200e,#210b05 45%,#000 80%);animation:io .36s 1.74s cubic-bezier(.4,0,1,1) both}
-#intro svg{width:min(46vw,210px);height:min(46vw,210px);stroke:none;fill:none;overflow:visible;animation:ip .36s cubic-bezier(.2,.9,.3,1.2) both,iz .36s 1.74s cubic-bezier(.4,0,1,1) forwards}
+#intro{position:fixed;inset:0;min-height:100lvh;z-index:70;display:grid;place-items:center;background:radial-gradient(90vmax 70vmax at 50% -10%,#6a200e,#210b05 45%,#000 80%);animation:io .36s 1.6s cubic-bezier(.4,0,1,1) both}
+#intro svg{width:min(46vw,210px);height:min(46vw,210px);stroke:none;fill:none;overflow:visible;animation:ip .36s cubic-bezier(.2,.9,.3,1.2) both,iz .36s 1.6s cubic-bezier(.4,0,1,1) forwards}
 #intro g,#intro path,#intro circle{transform-box:view-box}
 #intro .hd{animation:ih .5s .28s cubic-bezier(.5,0,.9,.6) both}
 #intro .bd{transform-origin:512px 836px;animation:ib .38s .78s ease-out both}
 #intro .ky2{transform-origin:512px 610px;animation:ik .42s .84s cubic-bezier(.3,0,.2,1.5) both}
-#intro .rg{fill:none;stroke:#ff8a5c;stroke-width:14;transform-origin:512px 540px;animation:ir .84s .86s ease-out both}
+#intro .rg{fill:none;stroke:#ff8a5c;stroke-width:14;transform-origin:512px 540px;animation:ir .7s .86s ease-out both}
 @keyframes io{to{opacity:0}}@keyframes ip{from{opacity:0;scale:.8}}@keyframes iz{to{transform:scale(1.7)}}
 @keyframes ih{from{transform:translateY(-120px)}}@keyframes ib{30%{transform:scale(1.05,.94)}65%{transform:scale(.985,1.02)}}
 @keyframes ik{from{transform:rotate(-90deg)}}@keyframes ir{from{opacity:0;transform:scale(.55)}25%{opacity:.8}to{opacity:0;transform:scale(1.7)}}
@@ -326,13 +326,12 @@ const ask=bad=>{const d=document.createElement('form');d.id='link';d.innerHTML='
 d.onsubmit=v=>{v.preventDefault();const p=parse(d.querySelector('#lk').value);if(!p){e.textContent='That does not look like a setup code.';return}try{localStorage.setItem(K,JSON.stringify(p))}catch{}history.replaceState(null,'',location.pathname+'#'+p.id+'.'+p.key);location.reload()}};
 window.relink=()=>{if(!document.getElementById('link'))ask(true)};
 if(!link)addEventListener('DOMContentLoaded',()=>ask())}
-</script></head><body><script>/* Full length the first time each day, quicker after that, and a tap ends it. Plays when the app opens, or comes back after 10 minutes away. Never in the middle of a workout. */
+</script></head><body><script>/* Same length every time and in all of these apps (gone at 1.96 s), and a tap ends it. Plays when the app opens, or comes back after 10 minutes away. Never in the middle of a workout. */
 {const busy=()=>{try{const s=JSON.parse(localStorage.getItem('lockin-2')||'{}').sess;return !!s&&!s.min}catch{return false}};
 const play=()=>{try{if(sessionStorage.getItem('still')){sessionStorage.removeItem('still');return}}catch{}if(busy()||document.getElementById('intro')||document.getElementById('link'))return;const d=document.createElement('div');d.id='intro';d.setAttribute('aria-hidden','true');
 d.innerHTML='<svg viewBox="0 0 1024 1024"><defs><linearGradient id="ig" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="836"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8431b"/></linearGradient></defs><circle class="rg" cx="512" cy="540" r="430"/><g class="bd"><path class="hd" fill="none" stroke="url(#ig)" stroke-width="92" stroke-linejoin="round" stroke-linecap="round" d="M372 480L330 318Q312 226 404 226H620Q712 226 694 318L652 480"/><path fill="url(#ig)" d="M512 388C690 388 790 500 790 628C790 716 748 782 700 822Q684 836 660 836H364Q340 836 324 822C276 782 234 716 234 628C234 500 334 388 512 388Z"/><path class="ky2" fill="#1a0804" d="M512 526.5a60.900000000000006 60.900000000000006 0 0 1 31.5 113.4l27.3 102.9a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 18.900000000000002h-88.2a14.700000000000001 14.700000000000001 0 0 1 -14.700000000000001 -18.900000000000002l27.3 -102.9a60.900000000000006 60.900000000000006 0 0 1 31.5 -113.4z"/></g></svg>';
-document.body.append(d);let sp=1,t1,t2;try{const x=new Date(Date.now()-144e5).toDateString();if(localStorage.getItem('lockin-intro')===x)sp=2.6;else localStorage.setItem('lockin-intro',x)}catch{}
-if(sp>1)d.getAnimations?.({subtree:true}).forEach(a=>a.playbackRate=sp);let here=0;const land=()=>{if(!here){here=1;window.arrive?.()}},end=()=>{clearTimeout(t1);clearTimeout(t2);land();d.style.cssText='animation:none;transition:opacity .16s;opacity:0;pointer-events:none';setTimeout(()=>d.remove(),170)};
-t1=setTimeout(land,1720/sp);t2=setTimeout(()=>d.remove(),2150/sp);d.addEventListener('click',end);d.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})};
+document.body.append(d);let t1,t2,here=0;const land=()=>{if(!here){here=1;window.arrive?.()}},end=()=>{clearTimeout(t1);clearTimeout(t2);land();d.style.cssText='animation:none;transition:opacity .16s;opacity:0;pointer-events:none';setTimeout(()=>d.remove(),170)};
+t1=setTimeout(land,1580);t2=setTimeout(()=>d.remove(),2000);d.addEventListener('click',end);d.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})};
 let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e5)play()});play()}
 </script>
 <div id="glow" aria-hidden="true"><i></i><i></i><i></i></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb072"/><stop offset=".55" stop-color="#ff6a48"/><stop offset="1" stop-color="#ee4a24"/></linearGradient><linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff3cb"/><stop offset=".55" stop-color="#34d399"/><stop offset="1" stop-color="#17a673"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9aa2"/><stop offset="1" stop-color="#f0384b"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f5e"/><stop offset="1" stop-color="#e2481f"/></linearGradient><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a48" stop-opacity=".34"/><stop offset="1" stop-color="#ff6a48" stop-opacity="0"/></linearGradient></defs></svg><div id="pg"><main id="app"></main></div><div id="fade"></div><div id="cap"></div><nav id="nav" aria-label="Sections"></nav><div id="wt" hidden></div><div id="wb" hidden></div>
@@ -340,7 +339,7 @@ let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 <div id="back" hidden></div><section id="sheet" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1" hidden></section>
 <script>{
 /* ==== where the data lives. Plan and every coach line come from the sheet, never from here ==== */
-const ID='',S='Google Sheets',KEY='lockin-2',VER='1.19';
+const ID='',S='Google Sheets',KEY='lockin-2',VER='1.19.1';
 const PC='row_type,row_id,date,day_type,gym,session,order,item,role,priority,sets,rep_min,rep_max,target_weight,unit,rest_sec,superset,substitute,last_result,next_step,notes,calories,protein_g,steps_floor,steps_goal,active,updated_at'.split(',');
 const LC='log_id,logged_at,date,type,plan_row_id,session,gym,item,set_no,set_kind,weight,unit,reps,rir,pain,duration_min,calories,protein_g,value,note,corrects_log_id,app_version,coach_read_at'.split(',');
 const NUMS=new Set(['set_no','weight','reps','duration_min','calories','protein_g','value']),VOID='REMOVED';
